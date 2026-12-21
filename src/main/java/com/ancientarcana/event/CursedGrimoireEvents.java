@@ -28,7 +28,7 @@ public class CursedGrimoireEvents {
 
     @SubscribeEvent
     public static void onVeilbreakerRevealEntity(VeilbreakerRevealEvent.EntityReveal event) {
-        if (!(event.getEntity() instanceof AncientGrimoireEntity grimoire)) {
+        if (!(event.getTarget() instanceof AncientGrimoireEntity grimoire)) {
             return;
         }
         if (grimoire.getBookState() != AncientGrimoireEntity.STATE_CLOSED || !grimoire.isAlive()) {
@@ -59,6 +59,6 @@ public class CursedGrimoireEvents {
                     true
             );
         }
-        event.setRevealed(true);
+        event.markRevealed();
     }
 }
