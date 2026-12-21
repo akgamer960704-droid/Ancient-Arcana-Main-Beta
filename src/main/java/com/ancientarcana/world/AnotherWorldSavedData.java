@@ -11,12 +11,14 @@ import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * Persistent world registry of all Another World 100x100 Sanctuaries and their paired isolated
- * 10,000-block-spaced portals inside ancient_arcana:another_world.
+ * Persistent world registry of all Another World 100x100 Sanctuaries, their paired isolated
+ * 10,000-block-spaced portals inside ancient_arcana:another_world, and ore-populated chunk keys.
  */
 public class AnotherWorldSavedData extends SavedData {
     private static final String DATA_NAME = "ancient_arcana_another_world_portals";
@@ -80,6 +82,7 @@ public class AnotherWorldSavedData extends SavedData {
     }
 
     private final List<PortalRecord> portals = new ArrayList<>();
+    private final Set<Long> populatedOreChunks = new HashSet<>();
     private int nextPortalId = 0;
 
     public static AnotherWorldSavedData get(MinecraftServer server) {
@@ -103,6 +106,11 @@ public class AnotherWorldSavedData extends SavedData {
                 data.portals.add(PortalRecord.load(list.getCompound(i)));
             }
         }
+        if (tag.contains("PopulatedOreChunks", Tag.TAG_LONG_ARRAY)) {
+            for (long key : tag.getLongArray("PopulatedOreChunks")) {
+                data.populatedOreChunks.add(key);
+            }
+        }
         return data;
     }
 
@@ -114,7 +122,23 @@ public class AnotherWorldSavedData extends SavedData {
             list.add(rec.save());
         }
         tag.put("Portals", list);
+        long[] chunks = new long[this.populatedOreChunks.size()];
+        int idx = 0;
+        for (long key : this.populatedOreChunks) {
+            chunks[idx++] = key;
+        }
+        tag.putLongArray("PopulatedOreChunks", chunks);
         return tag;
+    }
+
+    public boolean isOreChunkPopulated(long chunkKey) {
+        return this.populatedOreChunks.contains(chunkKey);
+    }
+
+    public void markOreChunkPopulated(long chunkKey) {
+        if (this.populatedOreChunks.add(chunkKey)) {
+            setDirty();
+        }
     }
 
     public List<PortalRecord> getPortals() {
