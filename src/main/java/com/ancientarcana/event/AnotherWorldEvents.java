@@ -5,7 +5,6 @@ import com.ancientarcana.world.AnotherWorldDimensions;
 import com.ancientarcana.world.AnotherWorldOrePopulator;
 import com.ancientarcana.world.AnotherWorldSavedData;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -22,7 +21,6 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = AncientArcana.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class AnotherWorldEvents {
-    private static final String CHUNK_ORES_TAG = "AncientArcanaOresPopulated";
 
     @SubscribeEvent
     public static void onSpawnPlacementCheck(MobSpawnEvent.SpawnPlacementCheck event) {
@@ -65,10 +63,11 @@ public class AnotherWorldEvents {
         if (!(event.getChunk() instanceof LevelChunk levelChunk)) {
             return;
         }
-        CompoundTag pData = levelChunk.getPersistentData();
-        if (!pData.getBoolean(CHUNK_ORES_TAG)) {
+        long chunkKey = levelChunk.getPos().toLong();
+        AnotherWorldSavedData data = AnotherWorldSavedData.get(serverLevel.getServer());
+        if (!data.isOreChunkPopulated(chunkKey)) {
             AnotherWorldOrePopulator.populateChunkOres(serverLevel, levelChunk);
-            pData.putBoolean(CHUNK_ORES_TAG, true);
+            data.markOreChunkPopulated(chunkKey);
             levelChunk.setUnsaved(true);
         }
     }
