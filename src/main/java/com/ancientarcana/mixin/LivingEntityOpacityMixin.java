@@ -6,11 +6,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -19,9 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityOpacityMixin<T extends LivingEntity, M extends EntityModel<T>> {
 
-    @Shadow
-    public abstract ResourceLocation getTextureLocation(T entity);
-
+    @SuppressWarnings("unchecked")
     @Inject(method = "getRenderType", at = @At("HEAD"), cancellable = true)
     private void ancientArcana$translucentRenderTypeForContract(
             T entity,
@@ -30,7 +27,8 @@ public abstract class LivingEntityOpacityMixin<T extends LivingEntity, M extends
             boolean glowing,
             CallbackInfoReturnable<RenderType> cir) {
         if (entity != null && ContractTrialClientState.getEntityAlpha(entity.getId()) < 0.99F) {
-            cir.setReturnValue(RenderType.entityTranslucent(this.getTextureLocation(entity)));
+            EntityRenderer<T> renderer = (EntityRenderer<T>) (Object) this;
+            cir.setReturnValue(RenderType.entityTranslucent(renderer.getTextureLocation(entity)));
         }
     }
 
