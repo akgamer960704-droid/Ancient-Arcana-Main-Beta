@@ -1,0 +1,16 @@
+{
+  "type": "irons_spellbooks:alchemist_cauldron_brew",
+  "base_fluid": {
+    "Amount": 1000,
+    "FluidName": "irons_spellbooks:legendary_ink"
+  },
+  "input": {
+    "item": "irons_spellbooks:lost_knowledge_fragment"
+  },
+  "results": [
+    {
+      "Amount": 250,
+      "FluidName": "ancient_arcana:mythic_ink"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ancientarcana.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "mixins.ancient_arcana.refmap.json",
+  "mixins": [
+    "AttributeRegistryMixin",
+    "AlchemistCauldronTileMixin",
+    "ScrollForgeMenuMixin",
+    "ArcaneAnvilMenuMixin",
+    "InscriptionTableMenuMixin",
+    "CancelCastPacketMixin",
+    "MagicDataMixin",
+    "SpellRegistryMixin",
+    "AbstractSpellIconMixin"
+  ],
+  "client": [
+    "ClientSpellCastCancelMixin",
+    "SpellWheelIconMixin",
+    "ScrollModelMixin",
+    "CinematicCameraMixin",
+    "LevelRendererMixin",
+    "ClientLevelMixin",
+    "MinecraftGlowingMixin",
+    "LivingEntityOpacityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
